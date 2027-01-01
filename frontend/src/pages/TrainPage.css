@@ -1,0 +1,337 @@
+/* frontend/src/pages/TrainPage.css
+   HUD Theater layout: video fills a widescreen frame; name/meta and the
+   glass control bar float as overlays anchored to its bottom edge.
+
+   Every glass surface (.hud, .popover, .tglass) uses the shared
+   mask/fill/meniscus split defined in theme.css:
+     .glass-mask     — overflow:hidden + border-radius, does the ONLY
+                        clipping this card needs. Never sits on the outer
+                        card element, so anything meant to float outside
+                        the card (a popover) is never accidentally
+                        clipped by its own parent.
+     .glass-fill      — the actual blurred/tinted/watery-distorted glass,
+                        oversized so the SVG displacement never reveals a
+                        gap or a torn edge at the mask boundary.
+     .glass-meniscus  — the crisp, unfiltered border + inner highlight,
+                        drawn on top so the visible edge is always a
+                        stable curve no matter how the fill is wobbling.
+   See theme.css for the full rationale. */
+
+.train-page{position:relative;min-height:100vh}
+
+/* ============================================
+   FULL-PAGE ADAPTIVE WASH
+   ============================================ */
+.adaptive-bg-fill{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-color:#8de0a8;
+  opacity:.4;
+  transition:background-color 1.8s cubic-bezier(.16,1,.3,1);
+}
+.adaptive-bg-vignette{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 65% at 50% 18%, transparent 0%, rgba(10,10,12,.55) 55%, #0a0a0c 100%);
+}
+
+.train-loading{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  gap:10px;font-size:13px;color:rgba(255,255,255,.6);
+}
+
+.train-body{
+  position:relative;z-index:1;max-width:1240px;margin:0 auto;
+  padding:28px 24px 48px;
+}
+.train-layout{width:100%}
+.player-wrap{width:100%}
+
+/* ============================================
+   THEATER — YouTube-style cinema framing: the video sits on its own dark
+   "screen" with a soft ambient glow bleeding out behind it (::before),
+   like a bright display in a dark room, plus a thin bezel highlight
+   around the frame edge. The outer .theater element does NOT clip
+   (overflow stays default/visible) — only its inner .theater-media does
+   the actual rounded-corner clipping of the video — so the badge,
+   heading, HUD, and any popover floating above the HUD are all free to
+   render past the frame instead of being cut off. This was the root
+   cause of Cue/Queue disappearing: they were nested inside an ancestor
+   that clipped anything outside its own box.
+   ============================================ */
+.theater{
+  position:relative;z-index:1;width:100%;aspect-ratio:16/9;
+  border-radius:18px;background:#000;
+  box-shadow:0 40px 90px -28px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  transform:perspective(1000px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+}
+/* Real adaptive-color glow, not a CSS-var placeholder — it's a genuine
+   DOM element (see .theater-glow in WorkoutPlayer.jsx) that useAdaptiveColor
+   writes backgroundColor onto directly, same mechanism as the full-page
+   wash. Wraps the frame on 3 sides and — per request — bleeds noticeably
+   further down past the bottom edge, so the video's mood color shows up
+   in the page area below the player too, not just around it. */
+.theater-glow{
+  position:absolute;top:-30px;left:-30px;right:-30px;bottom:-110px;z-index:-1;
+  border-radius:34px;
+  background-color:#8de0a8;
+  opacity:.16;filter:blur(50px);
+  transition:background-color 1.8s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.theater-media{
+  position:absolute;inset:0;overflow:hidden;border-radius:18px;
+  transition:opacity 180ms ease;
+}
+.theater-video{width:100%;height:100%;object-fit:cover;display:block;animation:kenBurnsDrift 22s ease-in-out infinite alternate}
+@keyframes kenBurnsDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.theater-tint{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(10,10,12,0) 42%,rgba(10,10,12,.45) 74%,rgba(10,10,12,.88) 100%);
+}
+.theater-sheen{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.theater-sheen::after{
+  content:'';position:absolute;top:0;left:-60%;width:34%;height:100%;
+  background:linear-gradient(115deg,transparent,rgba(255,255,255,.18),transparent);
+  transform:skewX(-20deg);opacity:0;
+  animation:mediaSheenSweep 1.1s cubic-bezier(.4,0,.2,1) .15s 1 forwards;
+}
+@keyframes mediaSheenSweep{0%{left:-60%;opacity:0}20%{opacity:.9}100%{left:130%;opacity:0}}
+.theater-badge{
+  position:absolute;top:18px;left:20px;z-index:3;
+  font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.75);
+  text-shadow:0 2px 8px rgba(0,0,0,.6);
+}
+
+/* ============================================
+   NAME + META — floats over the video's bottom portion, anchored just
+   above the glass HUD bar.
+   ============================================ */
+.player-heading{
+  position:absolute;left:22px;right:22px;bottom:128px;z-index:3;
+  transition:opacity 180ms ease,bottom 180ms ease;
+}
+.player-name{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3.4vw,36px);font-weight:800;letter-spacing:-.7px;overflow:hidden;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.player-name-word{display:inline-block;opacity:0;animation:wordStaggerIn 380ms cubic-bezier(.16,1,.3,1) forwards}
+@keyframes wordStaggerIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.player-meta{font-size:13px;color:rgba(255,255,255,.7);margin-top:5px;display:flex;align-items:center;gap:8px;animation:textSlideIn 260ms cubic-bezier(.16,1,.3,1) 60ms backwards}
+.player-meta-dot{opacity:.5}
+@keyframes textSlideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============================================
+   LIQUID GLASS CONTROL BAR — absolutely positioned over the video's
+   bottom edge. NOT overflow:hidden itself (that was the bug) — only the
+   inner .glass-mask clips, so the Cue/Queue popovers positioned above
+   this bar are free to render past it instead of being cut off.
+   ============================================ */
+.hud{
+  position:absolute;left:14px;right:14px;bottom:14px;z-index:4;
+  border-radius:20px;
+  box-shadow:0 20px 50px -16px rgba(0,0,0,.65);
+  will-change:transform;
+}
+.hud-content{position:relative;z-index:1;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+
+.hud-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hud-transport{display:flex;align-items:center;gap:10px}
+.t-btn{
+  border:none;border-radius:50%;cursor:pointer;color:#fff;
+  background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;
+}
+.t-btn:disabled{opacity:.3;cursor:default}
+.t-side{width:38px;height:38px}
+.t-side:not(:disabled):hover{background:rgba(255,255,255,.2)}
+.t-side svg{transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.t-btn.t-side:first-of-type:not(:disabled):hover svg{transform:translateX(-3px)}
+.t-btn.t-side:not(:disabled):hover svg{transform:translateX(3px)}
+
+/* Complete button gets its own fixed high-contrast treatment — deliberately
+   NOT tinted by the adaptive color, so it always reads as a distinct
+   interactive object regardless of whatever mood color the glass behind
+   it is currently showing. */
+.t-complete{
+  width:50px;height:50px;
+  background:rgba(10,10,12,.55);color:var(--accent);
+  border:2px solid var(--accent);
+  box-shadow:0 4px 16px -4px rgba(0,0,0,.5);
+}
+.t-complete.is-popping{animation:completePop 480ms cubic-bezier(.34,1.56,.64,1)}
+.t-complete.is-done{background:var(--accent);color:var(--accent-text-on);border-color:transparent;box-shadow:0 10px 22px -10px rgba(141,224,168,.6)}
+@keyframes completePop{0%{transform:scale(1)}35%{transform:scale(.86)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+.transport-check-path{stroke-dasharray:26;stroke-dashoffset:0}
+.transport-check-path.is-redrawing{animation:checkRedraw 380ms cubic-bezier(.16,1,.3,1)}
+@keyframes checkRedraw{0%{stroke-dashoffset:26}100%{stroke-dashoffset:0}}
+
+.hud-ring-wrap{margin-left:2px}
+@keyframes ringPulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+.hud-actions{display:flex;align-items:center;gap:8px}
+.hud-action-wrap{position:relative}
+.action-btn{
+  background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.85);cursor:pointer;border-radius:100px;
+  display:flex;align-items:center;gap:5px;padding:8px 13px;font-size:11.5px;font-weight:600;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.action-btn:not(:disabled):hover{background:rgba(255,255,255,.18);color:#fff}
+.action-btn:disabled{opacity:.35;cursor:default}
+.action-btn.is-open{background:rgba(141,224,168,.22);border-color:rgba(141,224,168,.55);color:var(--accent)}
+.action-btn.is-swapping{animation:iconSwapSpin 420ms cubic-bezier(.34,1.56,.64,1)}
+@keyframes iconSwapSpin{0%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+
+.cue-strip{
+  width:100%;text-align:left;background:none;border:none;cursor:pointer;
+  font-size:11.5px;color:rgba(255,255,255,.6);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding-top:8px;border-top:.5px solid rgba(255,255,255,.14);
+}
+.cue-strip strong{color:rgba(255,255,255,.85);font-weight:600}
+.cue-strip:hover{color:rgba(255,255,255,.8)}
+
+/* ===== Floating popovers — NOT overflow:hidden on the outer .popover
+   (that was the other half of the clipping bug); only .glass-mask inside
+   it clips. Anchored above the HUD via bottom:calc(100% + 10px), and now
+   that nothing upstream clips them, they render fully over the video. */
+.popover{
+  position:absolute;z-index:20;
+  bottom:calc(100% + 10px);right:0;
+  width:260px;border-radius:16px;
+  opacity:0;transform:translateY(8px) scale(.97);
+  pointer-events:none;
+  /* will-change keeps this permanently on its own GPU layer, backdrop-filter
+     included, even while opacity:0 — without it, browsers deprioritize an
+     invisible layer's compositing surface and have to "cold start" the
+     blur sampling the instant it becomes visible, which is what was
+     showing up as a beat of delay before the glass effect caught up with
+     the popover's border/text on open. */
+  will-change:opacity,transform;
+  transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 20px 40px -12px rgba(0,0,0,.7);
+}
+.popover.is-open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.popover-wide{width:300px}
+
+.popover-content{position:relative;z-index:1;padding:14px}
+.popover-wide .popover-content{padding:8px;max-height:320px;overflow-y:auto}
+.popover-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent);margin-bottom:8px}
+.popover-cue{font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.85)}
+
+/* ============================================
+   SCHEDULE PANEL — reused inside the Queue popover (hideHeader=true)
+   ============================================ */
+.schedule-list{position:relative;padding:2px 4px}
+.schedule-highlight{
+  position:absolute;left:4px;right:4px;top:0;
+  background:rgba(141,224,168,.12);border:.5px solid rgba(141,224,168,.3);
+  border-radius:12px;pointer-events:none;
+  transition:transform .4s cubic-bezier(.16,1,.3,1),height .3s cubic-bezier(.16,1,.3,1);
+  z-index:0;
+}
+.schedule-row{
+  position:relative;z-index:1;width:100%;
+  display:flex;align-items:center;gap:12px;
+  padding:9px 8px;background:none;border:none;cursor:pointer;
+  text-align:left;border-radius:12px;
+  transition:opacity .25s,background .2s,transform .2s cubic-bezier(.16,1,.3,1);
+}
+.schedule-row:not(.is-active):hover{background:rgba(255,255,255,.06);transform:translateX(2px)}
+.schedule-row-index{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:700;color:rgba(255,255,255,.55);
+  background:rgba(255,255,255,.08);
+  transition:background .25s,color .25s;
+}
+.schedule-row.is-active .schedule-row-index{background:var(--accent);color:var(--accent-text-on)}
+.schedule-row-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.schedule-row-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+.schedule-row-meta{font-size:10px;color:rgba(255,255,255,.45)}
+.schedule-row.is-active .schedule-row-name{color:#fff}
+.schedule-row.is-completed .schedule-row-name{color:rgba(255,255,255,.4);text-decoration:line-through}
+.schedule-row.is-completed .schedule-row-index{background:rgba(141,224,168,.18);color:var(--accent)}
+.schedule-row.is-bouncing .schedule-row-index{animation:rowCheckBounce 450ms cubic-bezier(.34,1.56,.64,1)}
+@keyframes rowCheckBounce{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+.schedule-row-check-path{stroke-dasharray:26;stroke-dashoffset:26;animation:rowCheckDraw 320ms cubic-bezier(.16,1,.3,1) forwards}
+@keyframes rowCheckDraw{to{stroke-dashoffset:0}}
+
+/* ============================================
+   TGLASS — shared two-layer glass wrapper for RestTimer and the
+   session-complete card, same split-layer technique as the HUD/popovers.
+   ============================================ */
+.tglass{position:relative;border-radius:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);will-change:transform}
+.tglass-content{position:relative;z-index:1}
+
+.rest-timer .tglass-content{padding:40px 30px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.rest-timer-eyebrow{font-size:11px;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:18px}
+.rest-timer-ring-wrap{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center}
+.rest-timer-breath{
+  position:absolute;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(141,224,168,.16),transparent 70%);
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+.rest-timer-count{
+  position:absolute;font-family:'Bricolage Grotesque',sans-serif;
+  font-size:44px;font-weight:800;
+  animation:countPop 320ms cubic-bezier(.34,1.56,.64,1);
+}
+.rest-timer-count.is-final{color:#ffb4a8}
+@keyframes countPop{0%{transform:scale(.7);opacity:.35}100%{transform:scale(1);opacity:1}}
+.rest-timer-next{margin-top:20px;font-size:13px;color:rgba(255,255,255,.6)}
+.rest-timer-next strong{color:#fff}
+.rest-timer-controls{display:flex;align-items:center;gap:14px;margin-top:26px}
+.rest-adjust-btn{
+  padding:9px 14px;border-radius:100px;font-size:11.5px;font-weight:700;
+  background:rgba(255,255,255,.08);border:.5px solid rgba(255,255,255,.18);
+  color:#fff;cursor:pointer;
+}
+.rest-adjust-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+
+.train-complete-card .tglass-content{padding:56px 30px;text-align:center}
+.train-complete-icon{
+  width:56px;height:56px;border-radius:50%;margin:0 auto 18px;
+  background:var(--accent);color:var(--accent-text-on);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;
+  animation:achievePop .5s cubic-bezier(.34,1.56,.64,1);
+}
+.train-complete-title{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px}
+
+/* ============================================
+   REST DAY POPUP — unaffected by the glass-split change (no liquid-distort
+   here, plain .dcard is fine on its own).
+   ============================================ */
+.restday-backdrop{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(6,6,8,.6);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.restday-card{
+  max-width:380px;width:100%;padding:38px 30px;text-align:center;
+  animation:popIn .35s cubic-bezier(.16,1,.3,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.restday-icon{font-size:30px;margin-bottom:12px}
+.restday-title{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;margin-bottom:10px}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width:640px){
+  .theater{aspect-ratio:3/4;border-radius:16px}
+  .theater-media{border-radius:16px}
+  .player-heading{left:14px;right:14px;bottom:118px}
+  .player-name{font-size:21px}
+  .hud{left:8px;right:8px;bottom:8px;border-radius:16px}
+  .hud-content{padding:10px 12px}
+  .hud-top{flex-direction:column;align-items:stretch;gap:8px}
+  .hud-actions{justify-content:center}
+  .action-btn span{display:none}
+  .popover{right:auto;left:50%;transform:translateX(-50%) translateY(8px) scale(.97)}
+  .popover.is-open{transform:translateX(-50%) translateY(0) scale(1)}
+}
+
+

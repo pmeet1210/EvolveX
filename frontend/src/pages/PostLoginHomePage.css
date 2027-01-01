@@ -1,0 +1,153 @@
+/* frontend/src/pages/PostLoginHomePage.css
+   Rebuilt for: numbered section labels, ambient video sections, live clock,
+   and the slower "curtain" / "weighted settle" reveal system. */
+
+.dashboard-loading{min-height:100vh;display:flex;align-items:center;gap:10px;justify-content:center;font-size:13px;color:rgba(255,255,255,.6)}
+
+/* ============================================
+   CURTAIN REVEAL — content unveils upward like a curtain lifting,
+   instead of a plain fade+slide. Slower and more deliberate.
+   ============================================ */
+.pl-curtain{
+  opacity:0;
+  clip-path:inset(0 0 100% 0);
+  transform:translateY(20px);
+  transition:
+    opacity 1.2s cubic-bezier(.16,1,.3,1),
+    clip-path 1.2s cubic-bezier(.16,1,.3,1),
+    transform 1.2s cubic-bezier(.16,1,.3,1);
+}
+.pl-curtain.in{
+  opacity:1;
+  clip-path:inset(0 0 0% 0);
+  transform:translateY(0);
+}
+
+/* CARD SETTLE — cards arrive with a slight overshoot, like they have
+   actual weight landing into place, rather than a flat linear stop. */
+.pl-card{
+  opacity:0;
+  transform:translateY(40px) scale(.93);
+  transition:
+    opacity 1s cubic-bezier(.16,1,.3,1),
+    transform 1.15s cubic-bezier(.34,1.56,.64,1);
+}
+.pl-card.in{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* ============================================
+   LIVE CLOCK — small "alive system" detail near the greeting
+   ============================================ */
+.live-clock{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  color:rgba(255,255,255,.5);
+  margin-bottom:14px;
+  font-variant-numeric:tabular-nums;
+}
+.live-dot{
+  width:6px;height:6px;border-radius:50%;background:#8de0a8;
+  animation:liveDotPulse 2s ease-in-out infinite;
+}
+@keyframes liveDotPulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(141,224,168,.5)}
+  50%{opacity:.5;box-shadow:0 0 0 5px rgba(141,224,168,0)}
+}
+
+/* ============================================
+   GREETING — profile photo takes the visual lead
+   ============================================ */
+.greeting-sect{padding-top:64px;padding-bottom:48px}
+.greeting-row{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.greeting-left{display:flex;align-items:center;gap:28px}
+
+.greeting-photo-wrap{flex-shrink:0}
+.greeting-photo{
+  width:96px;height:96px;border-radius:50%;
+  object-fit:cover;
+  border:2px solid rgba(141,224,168,.4);
+  box-shadow:0 0 0 6px rgba(141,224,168,.08), 0 12px 32px rgba(0,0,0,.4);
+}
+.greeting-photo-fallback{
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:800;
+  background:linear-gradient(135deg,#8de0a8,#5cc980);color:#08201a;
+}
+
+.greeting-h1{font-family:'Bricolage Grotesque',sans-serif;font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+.greet-word{display:inline-block;opacity:0;transform:translateY(20px);filter:blur(6px);animation:greetIn .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes greetIn{to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.greeting-sub{font-size:13px;color:rgba(255,255,255,.55);margin-top:8px}
+
+.today-card{padding:16px 22px;display:flex;align-items:center;gap:14px}
+.today-label{font-size:10px;color:rgba(255,255,255,.45)}
+.today-value{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700}
+
+/* ============================================
+   PROFILE / TRACK — two-column layout (unchanged structurally)
+   ============================================ */
+.profile-split{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.profile-card{padding:26px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.profile-footer{display:flex;gap:10px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.08)}
+.stat-accent{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800;color:#8de0a8;font-variant-numeric:tabular-nums}
+.stat-unit{font-size:9px;color:rgba(255,255,255,.4)}
+.ring-card{padding:30px;display:flex;justify-content:center}
+
+/* ============================================
+   VIDEO SECTIONS — Training (video left) / Nutrition (video right)
+   ============================================ */
+.video-section{
+  position:relative;
+  overflow:hidden;
+  min-height:560px;
+  display:flex;
+  align-items:center;
+}
+
+.video-section-grid{
+  position:relative;z-index:5;
+  max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  width:100%;
+  padding:0 42px;
+}
+
+/* Empty spacer — lets the video show through unobstructed on its side */
+.video-spacer{ pointer-events:none; }
+
+.video-content{ max-width:440px; }
+.video-content .btn{ margin-bottom:28px; }
+
+.train-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.train-card{padding:18px}
+.train-label{font-size:10px;color:rgba(255,255,255,.45);margin-bottom:6px}
+.train-value{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700}
+.train-big{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.train-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.progress-track{height:4px;background:rgba(255,255,255,.1);border-radius:4px}
+.progress-fill{height:4px;background:#8de0a8;border-radius:4px}
+
+/* Nutrition list — vertical, since it shares half the section with video */
+.meal-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.meal-row{padding:18px 20px}
+.meal-label{font-size:10px;color:rgba(255,255,255,.45);margin-bottom:6px}
+.meal-name{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px}
+.meal-desc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+
+@media (max-width:1024px){
+  .profile-split{grid-template-columns:1fr}
+  .video-section-grid{grid-template-columns:1fr}
+  .video-spacer{display:none}
+  .video-content{max-width:100%}
+}
+
+@media (max-width:640px){
+  .greeting-h1{font-size:28px}
+  .greeting-left{flex-direction:column;align-items:flex-start;gap:16px}
+  .train-grid{grid-template-columns:1fr}
+  .field-grid{grid-template-columns:1fr}
+}
+

@@ -1,0 +1,123 @@
+/* ==========================================================
+   EVOLVEX LAUNCH INTRO  (see LaunchIntro.jsx)
+   ========================================================== */
+
+/* Syne ExtraBold, subset to the letters of the wordmark (~1 KB) and embedded
+   so it is available on the very first frame -- no network, no flash.
+   Syne is licensed under the SIL Open Font License 1.1. */
+@font-face {
+    font-family: "EvolveX Syne";
+    font-weight: 800;
+    font-style: normal;
+    font-display: block;
+    src: url(data:font/woff2;base64,d09GMgABAAAAAAPoAA8AAAAAB4QAAAORAAIzMwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmA/U1RBVCoAfBEICoRQg0UBNgIkAywLGAAEIAWDZAcgG9wFIB6D426JUEKJJQbLfyX/o8R8BNV+nz277wCxPGqgkARAhaDDCoVKxUWfO+OCihWw+/+jV/21NfImGSbeE1hdBahdJzPvtlJ15wrOf3WA/ztV70IhyFmmWMQjsmbXAswLyPeOBVbBiHRssPLCtQQKWCrUVos56hEFktYqXsS/AwnUApIQqoRAtV7xnBaXe0fBUwGl/wFJPC6TsySZ/+kDjA0ihdjsIj9zGeRGuu28HdjoJom9eiKXyYP+k8dHDC9gEJfP//tEXnX6hoD4nfYAg1yEUCnQygm9nC8ewxgnNyQBUZ0HARIyWrkk/QaujgPtArkoN6hNrwEiEuMscFzpfx59C3vinjuuueqys047WqAaggPUAGpAO1CHR8AHAApACElIDghqyxsbPal1VbieUlSAxrIg/vlTKdy69fayPTY7Vmr2Lglu8Ytb9zocsdlur97D824JQp2pzlhtrsOu+hlaNb5oh0gbNu6LtCO4zyWer95jz0cOIAib/U8/FXzWj0R7+Ei/M3a1j2v1AYVeHvNonppDM5ubFQ6J5H6GaqSuoW7w/7Ofm74/+ztoMUDDzVcdz5o2wZOQBa/eSycI4qK6na9D+OopejxyqLG2FpUIRc9EilBRAXBq68bobgTZLyZ840YoXNvU+HLtyaTfs8Lu8SNfIr9tmdrSmOdassrBzPWPuzVjD/IPnlwoYEmthqLeFp099bJMvsoJed71QRc9IrJFvJk8acs78cCozYaal19vfYe//hfnSjBSqcSoudKLF2ZKUWo8CErOlJw/1K2PLE5PT9FH9XQjUc0Z6cVIJPyVkk6/71Xt/rq86Z0ngECanLzy8RqvDqj9U+mSv8CbzgN+8L6tVfS/+N/PClteA5RLIPiWsxUvBPSfhwM4sX9WE+/tLBjt+ToslxWrLXZBa8GIz8tGAlObf0jJJ6AsZoBAje08LHIrF2RmVjnDRRRVWANCEnq9Ikm99ySb8LGzkJEy3RHPlOuNSlaUqY3NO4hqzaHRAkdYjWKEwjASFStUpEqiUZhxiUasZjvAIArOhEAvrzVh3aPD4Ci0RJkwDAaBVq1AAZQRw0JLJ58ezqqADs7GBMei5LHC2RiMK4BAb8y4maJbqOVhAkxECC09nVntrddmFQZFqxnOwmDY+AjYLaYUy5/e8EI1+g3o16Zm6ZdXAov0qQXGpjoSizSeiMT2C60nKLgwpZJJDw==) format("woff2");
+}
+
+.evolvex-page-underlay {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+}
+
+.evx-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+/* dark layer with the X-shaped hole */
+.evx-veil {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.evx-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.evx-lockup {
+    --w: clamp(34px, 7.4vw, 108px); /* wordmark size -- everything scales from this */
+    display: flex;
+    align-items: center;
+    gap: calc(var(--w) * 0.3);
+}
+
+/* thin mint rim that follows the X edge during the reveal */
+.evx-rim {
+    opacity: 0;
+}
+
+/* ---- "evolve" ---- */
+.evx-word {
+    display: flex;
+    font-family: "EvolveX Syne", "Syne", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    font-size: var(--w);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #f4f6f5;
+}
+
+/* each letter sits in a clipping window so it "rolls" up into place */
+.evx-ch-wrap {
+    display: block;
+    overflow: hidden;
+    padding: 0.08em 0 0.14em;
+    margin: -0.08em 0 -0.14em;
+}
+
+.evx-ch {
+    display: block;
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+    will-change: transform, opacity;
+}
+
+/* ---- the X ---- */
+.evx-x {
+    position: relative;
+    display: block;
+    width: calc(var(--w) * 1.06);
+    height: calc(var(--w) * 0.86);
+    color: #8de0a8; /* theme accent */
+    opacity: 0;
+    transform: scale(0.6);
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+.evx-x svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* soft mint glow behind the X (a plain gradient: no blur filter, so it is cheap) */
+.evx-x::before {
+    content: "";
+    position: absolute;
+    inset: -110%;
+    z-index: -1;
+    opacity: var(--glow, 0);
+    background: radial-gradient(
+        closest-side,
+        rgba(141, 224, 168, 0.2),
+        rgba(141, 224, 168, 0)
+    );
+    pointer-events: none;
+}
+
+@media (max-width: 700px) {
+    .evx-lockup {
+        --w: clamp(30px, 10.5vw, 64px);
+    }
+}

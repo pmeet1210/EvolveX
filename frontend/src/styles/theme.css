@@ -1,0 +1,338 @@
+/* frontend/src/styles/theme.css
+   Shared design tokens + components used across PreLoginHomePage,
+   PostLoginHomePage, and JoiningPage. Import this once in each page. */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0a0a0c;
+  --text:#f2f0ec;
+  --accent:#8de0a8;
+  --accent-dark:#5cc980;
+  --accent-text-on:#08201a;
+}
+
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;min-height:100vh}
+
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;padding:13px 28px;font-size:12px;font-weight:700;letter-spacing:.4px;border-radius:100px;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .25s,background .25s,border-color .25s;border:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-p{background:var(--accent);color:var(--accent-text-on)}
+.btn-p:hover{opacity:.9}
+.btn-s{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.16);backdrop-filter:blur(12px)}
+.btn-s:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
+.btn .arw{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.btn:hover .arw{transform:translateX(4px)}
+
+.nav-link{position:relative;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.62);cursor:pointer;padding-bottom:3px;white-space:nowrap}
+.nav-link::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:#fff;transition:width .3s cubic-bezier(.16,1,.3,1)}
+.nav-link:hover{color:#fff}.nav-link:hover::after{width:100%}
+.nav-link.on{color:#fff}.nav-link.on::after{width:100%;background:var(--accent)}
+
+.mcard{position:relative;overflow:hidden;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.12);border-radius:18px;backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 1px rgba(255,255,255,.16);transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s}
+.mcard:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.24)}
+.mcard::after{content:'';position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.07),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.mcard:hover::after{opacity:1}
+
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 2.2s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(141,224,168,.4)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(141,224,168,0)}}
+
+.rv-up{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.rv-left{opacity:0;transform:translateX(-40px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.rv-down{opacity:0;transform:translateY(-18px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.rv-scale{opacity:0;transform:scale(.93);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.rv-up.in,.rv-left.in,.rv-down.in,.rv-scale.in{opacity:1;transform:none!important}
+
+.sect{padding:92px 42px;border-top:.5px solid rgba(255,255,255,.07)}
+
+/* Reusable faint radial glow for sections that would otherwise sit on flat
+   black — breaks up long stretches of pure #0a0a0c without competing with
+   card/video content. Apply alongside .sect; content needs no z-index work
+   since it's already stacked in normal flow above this ::before layer. */
+.sect-glow{position:relative;overflow:hidden}
+.sect-glow::before{content:'';position:absolute;top:-15%;left:50%;transform:translateX(-50%);width:920px;height:520px;max-width:140vw;background:radial-gradient(ellipse at center,rgba(141,224,168,.055),transparent 65%);pointer-events:none;z-index:0}
+.eyebrow{font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.45);font-weight:600;margin-bottom:14px}
+
+/* ============================================
+   NUMBERED SECTION LABEL — used on PostLoginHomePage's "01 — PROFILE" style
+   headers and reused wherever else that same eyebrow treatment fits (e.g.
+   TrainPage's schedule panel header).
+   ============================================ */
+.section-number{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:2.5px;
+  color:#8de0a8;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-number::after{
+  content:'';flex:0 0 40px;height:1px;
+  background:linear-gradient(90deg, rgba(141,224,168,.5), transparent);
+}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-size:36px;font-weight:800;letter-spacing:-.9px;line-height:1.08;margin-bottom:14px}
+.sub{font-size:14px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:26px;max-width:420px}
+.tag{font-size:11px;padding:6px 14px;border:.5px solid rgba(255,255,255,.2);border-radius:100px;color:rgba(255,255,255,.6)}
+
+.field-box{padding:14px 16px;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.1);border-radius:12px;transition:border-color .3s,background .3s}
+.field-box:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.field-label{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.5px;margin-bottom:5px}
+.field-value{font-size:14px;font-weight:700;color:#fff}
+
+.avatar{border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-dark));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent-text-on);flex-shrink:0}
+
+.imgph{background:linear-gradient(135deg,rgba(141,224,168,.12),rgba(255,255,255,.03));display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(255,255,255,.35);text-align:center;letter-spacing:.5px}
+
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq-row{display:flex;gap:18px;width:max-content;animation:mq 46s linear infinite}
+.mq-row:hover{animation-play-state:paused}
+.mq-card{flex-shrink:0;width:275px;padding:24px}
+.stars{color:#d4a83a;font-size:12px;letter-spacing:2px;margin-bottom:12px}
+
+.step-num{width:34px;height:34px;border-radius:50%;background:rgba(141,224,168,.14);border:.5px solid rgba(141,224,168,.3);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;flex-shrink:0}
+
+.nav-bar{position:sticky;top:0;z-index:100;backdrop-filter:blur(22px) saturate(180%);background:rgba(10,10,12,.82);border-bottom:.5px solid rgba(255,255,255,.1);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.4px;flex-shrink:0}
+/* ===== Dashboard — Liquid Glass extension of .mcard ===== */
+.dcard{position:relative;overflow:hidden;background:rgba(255,255,255,.045);border:.5px solid rgba(255,255,255,.1);border-radius:20px;backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.14),0 20px 40px -20px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s,box-shadow .4s}
+
+/* ============================================
+   LIQUID GLASS — a project-wide material upgrade on top of .dcard's
+   existing frosted-glass look. Two pieces:
+     1. .dcard::before — baked directly into the base card, not an opt-in
+        class, so every existing .dcard everywhere (dashboard included)
+        gets the ambient light-sweep for free with zero other files
+        touched. Cheap: pure CSS gradient position animation, no filter.
+     2. .liquid-distort — the real "watery" ask: routes the element through
+        the SVG filter in LiquidGlassDefs.jsx (rendered once at app root).
+        Reserved as an opt-in for a few key surfaces (Train's HUD bar, its
+        popovers) — applying feDisplacementMap broadly would cost real
+        paint performance for a subtlety most users would never
+        consciously register on a plain settings card.
+   ============================================ */
+.dcard::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.05) 48%,transparent 62%);
+  background-size:220% 220%;
+  animation:glassSheenDrift 9s ease-in-out infinite;
+}
+@keyframes glassSheenDrift{
+  0%{background-position:120% -20%}
+  50%{background-position:-10% 110%}
+  100%{background-position:120% -20%}
+}
+.liquid-distort{filter:url(#liquidGlass)}
+
+/* ============================================
+   GLASS SURFACE — mask/fill split, tuned for performance this pass:
+     - .glass-fill's inset shrunk from -24px to -12px and backdrop-filter
+       eased from blur(28px) saturate(210%) to blur(18px) saturate(150%) —
+       backdrop-filter has to resample everything behind it every frame
+       the video underneath changes, so a smaller area + lighter blur
+       radius meaningfully cuts per-frame GPU cost on every glass card at
+       once (HUD + both popovers can all be compositing simultaneously).
+     - transform:translateZ(0) promotes each fill/caustic layer to its own
+       compositor layer up front, so the (now-static, cached) filter and
+       the CSS gradient animation never trigger a repaint of anything
+       else on the page.
+   ============================================ */
+.glass-mask{
+  position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;
+}
+.glass-fill{
+  position:absolute;inset:-12px;border-radius:inherit;
+  background-color:rgba(16,17,16,.5);
+  backdrop-filter:blur(18px) saturate(150%);
+  transform:translateZ(0);
+}
+/* Caustic sheen — a plain animated CSS gradient (same technique as
+   .dcard::before below), not an SVG filter. Reads as the same "drifting
+   light on water" mood at a fraction of the render cost. */
+.glass-caustic-layer{
+  position:absolute;inset:-12px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 60% 45% at 30% 20%,rgba(255,255,255,.5),transparent 60%),
+             radial-gradient(ellipse 50% 40% at 75% 80%,rgba(234,255,242,.35),transparent 65%);
+  background-size:220% 220%;
+  mix-blend-mode:screen;
+  opacity:.27;
+  animation:causticDrift 12s ease-in-out infinite;
+  transform:translateZ(0);
+}
+@keyframes causticDrift{
+  0%{background-position:15% 10%,85% 90%}
+  50%{background-position:75% 70%,25% 20%}
+  100%{background-position:15% 10%,85% 90%}
+}
+
+/* Meniscus — the crisp, UNfiltered border + inner highlight, drawn on top
+   of the mask so the visible edge always stays clean regardless of how
+   much the fill underneath is wobbling. This is what actually carries
+   the card's outline now (glass-fill has none). */
+.glass-meniscus{
+  position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  border:.5px solid rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.04),inset 0 -1px 10px rgba(255,255,255,.05);
+}
+
+/* Elastic "water droplet" press feedback — quick and decisive on press
+   (.08s) so a tap registers as instant, with a short spring-back on
+   release (.28s, mild overshoot) rather than the slower, heavier .45s
+   this had before, which read as sluggish/laggy on every single button
+   in the HUD given how often they're tapped. */
+.liquid-press{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.liquid-press:active{transition:transform .08s cubic-bezier(.4,0,.2,1);transform:scale(.94,.89)}
+
+/* Expanding-ring "water ripple" on tap — call triggerRipple(e, el) from
+   hooks/useRevealAnimations.js on click to spawn one of these at the tap
+   point, rather than a flat Material-style filled ripple. */
+.ripple-ring{
+  position:absolute;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.55);
+  transform:translate(-50%,-50%) scale(0);
+  pointer-events:none;
+  animation:rippleExpand .6s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes rippleExpand{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:.8}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:0}
+}
+.dcard:hover{transform:translateY(-3px);border-color:rgba(141,224,168,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 24px 48px -20px rgba(0,0,0,.55),0 0 0 1px rgba(141,224,168,.12)}
+.dcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(141,224,168,.1),transparent 55%);opacity:0;transition:opacity .45s;pointer-events:none}
+.dcard:hover::before{opacity:1}
+.dcard::after{content:'';position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.065),transparent 62%);opacity:0;transition:opacity .4s;pointer-events:none}
+.dcard:hover::after{opacity:1}
+
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr 1.3fr;gap:18px;padding:0 42px 18px}
+.dash-grid-lower{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:0 42px 42px}
+@media (max-width:980px){.dash-grid,.dash-grid-lower{grid-template-columns:1fr}}
+
+.dash-page{padding-top:28px;padding-bottom:20px}
+.dash-header{padding:0 42px 24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px}
+
+.stat-pill{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.stat-pill-icon{width:38px;height:38px;border-radius:12px;background:rgba(141,224,168,.14);border:.5px solid rgba(141,224,168,.28);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.dcard:hover .stat-pill-icon{transform:scale(1.08) rotate(-4deg)}
+.stat-pill-value{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;line-height:1.1}
+.stat-pill-label{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:2px}
+
+.bar-chip{cursor:pointer}
+.bar-chip rect{transition:opacity .35s cubic-bezier(.16,1,.3,1),transform .35s cubic-bezier(.16,1,.3,1)}
+.bar-track{fill:rgba(255,255,255,.07)}
+
+.ring-tooltip{position:absolute;padding:8px 12px;border-radius:10px;background:rgba(20,22,20,.9);border:.5px solid rgba(141,224,168,.3);backdrop-filter:blur(12px);font-size:11px;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+
+.challenge-row{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:.5px solid rgba(255,255,255,.07)}
+.challenge-row:last-child{border-bottom:none}
+.challenge-ring{flex-shrink:0}
+.challenge-status{font-size:10px;padding:5px 11px;border-radius:100px;font-weight:700;letter-spacing:.3px}
+.challenge-status.ongoing{background:rgba(212,168,58,.16);color:#d4a83a}
+.challenge-status.complete{background:rgba(141,224,168,.16);color:var(--accent)}
+
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.mini-cal-day{text-align:center;padding:8px 0;border-radius:9px;font-size:11px;color:rgba(255,255,255,.55);transition:background .25s,color .25s}
+.mini-cal-day.today{background:rgba(141,224,168,.16);color:var(--accent);font-weight:700}
+
+.output-badge{font-size:10.5px;padding:5px 12px;border-radius:100px;background:rgba(141,224,168,.14);color:var(--accent);font-weight:700}
+
+.dash-card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.dash-card-title h3{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700}
+.dash-card-title .tag{font-size:10px;padding:5px 11px}
+
+/* ===== Ripple click effect (MagneticButton) ===== */
+.mgn-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rippleOut .65s cubic-bezier(.16,1,.3,1) forwards;pointer-events:none}
+@keyframes rippleOut{to{transform:scale(1);opacity:0}}
+
+/* ===== Ambient background for Dashboard (subtler than Hero) ===== */
+.dash-bg-orbs{position:absolute;inset:0;z-index:0;mix-blend-mode:screen;pointer-events:none;overflow:hidden}
+.dash-orb{position:absolute;border-radius:50%;filter:blur(100px)}
+.dash-orb-1{width:380px;height:380px;background:#8de0a8;opacity:.07;top:-120px;left:-80px;animation:orbFloat 22s ease-in-out infinite}
+.dash-orb-2{width:320px;height:320px;background:#4a90e2;opacity:.05;bottom:-140px;right:-60px;animation:orbFloat 26s ease-in-out infinite reverse;animation-delay:-6s}
+.dash-bg-grain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ===== Specular shine sweep — plays once when a card enters view ===== */
+.shine-sweep{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.shine-sweep::after{content:'';position:absolute;top:0;left:-60%;width:34%;height:100%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);opacity:0}
+.dcard.in .shine-sweep::after{animation:shineSweep 1.8s cubic-bezier(.4,0,.2,1) .3s forwards}
+@keyframes shineSweep{0%{left:-60%;opacity:0}20%{opacity:.7}100%{left:130%;opacity:0}}
+
+/* ===== Skeleton loading shimmer ===== */
+.skel{background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:shimmer 1.6s ease-in-out infinite;border-radius:10px}
+@keyframes shimmer{0%{background-position:160% 0}100%{background-position:-40% 0}}
+
+/* ===== Toasts ===== */
+.toast-host{position:fixed;top:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:14px;background:rgba(18,20,18,.85);border:.5px solid rgba(255,255,255,.14);backdrop-filter:blur(20px);box-shadow:0 16px 32px -12px rgba(0,0,0,.55);animation:toastIn .45s cubic-bezier(.16,1,.3,1) forwards;font-size:12.5px;min-width:220px}
+.toast.leaving{animation:toastOut .35s ease forwards}
+.toast.success{border-color:rgba(141,224,168,.4)}
+.toast-icon{font-size:16px}
+@keyframes toastIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{transform:translateX(40px);opacity:0}}
+
+/* ===== Confetti burst ===== */
+.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.confetti-piece{position:absolute;top:50%;left:50%;width:6px;height:10px;animation:confettiBurst .95s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes confettiBurst{
+  0%{transform:translate(-50%,-50%) rotate(0deg) scale(1);opacity:1}
+  100%{transform:translate(var(--cx),var(--cy)) rotate(var(--cr)) scale(.4);opacity:0}
+}
+
+/* ===== Achievement pop ===== */
+.achieve-pop{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#08130b;font-size:11px;font-weight:900;animation:achievePop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes achievePop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ===== Heartbeat pulse (duration set inline per bpm) ===== */
+.pulse-heart{display:inline-block;animation:heartbeat 1s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}25%{transform:scale(1.18)}40%{transform:scale(1)}55%{transform:scale(1.1)}70%{transform:scale(1)}}
+
+/* ===== Water wave stat ===== */
+.water-wave-card{position:relative;overflow:hidden;border-radius:16px;height:100%}
+.water-wave-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(93,177,255,.55),rgba(74,144,226,.65));transition:height 1.4s cubic-bezier(.16,1,.3,1)}
+.water-wave-fill svg{position:absolute;top:-18px;left:0;width:200%;height:20px;animation:waveScroll 4.5s linear infinite}
+@keyframes waveScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.water-wave-label{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 18px;height:100%}
+
+/* ===== Calendar select glow ===== */
+.mini-cal-day{cursor:pointer}
+.mini-cal-day.selected{background:var(--accent);color:#08130b;font-weight:800;box-shadow:0 0 0 4px rgba(141,224,168,.18)}
+.mini-cal-day:not(.today):not(.selected):hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ===== Chart tooltip bubble ===== */
+.chart-tooltip{position:absolute;padding:7px 11px;border-radius:10px;background:rgba(16,18,16,.92);border:.5px solid rgba(141,224,168,.3);backdrop-filter:blur(14px);font-size:11px;font-weight:600;pointer-events:none;white-space:nowrap;transform:translate(-50%,-130%);z-index:10;animation:tooltipIn .2s ease forwards;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+@keyframes tooltipIn{from{opacity:0;transform:translate(-50%,-115%)}to{opacity:1;transform:translate(-50%,-130%)}}
+
+/* ===== Avatar hover ring ===== */
+.avatar{transition:box-shadow .3s cubic-bezier(.16,1,.3,1)}
+.avatar:hover{box-shadow:0 0 0 3px rgba(141,224,168,.35)}
+
+/* ===== Live pulse badge ===== */
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--accent);letter-spacing:.5px;font-weight:700}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:livePulse 1.8s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(141,224,168,.55)}70%{box-shadow:0 0 0 7px rgba(141,224,168,0)}}
+
+/* ===== Inline editable stat (click-to-edit) ===== */
+.editable-stat{cursor:pointer;transition:opacity .2s}
+.editable-stat:hover{opacity:.85}
+.edit-stepper{display:flex;align-items:center;gap:8px}
+.edit-stepper button{width:26px;height:26px;border-radius:50%;border:.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}
+.edit-stepper button:hover{background:rgba(141,224,168,.18);border-color:rgba(141,224,168,.4)}
+.edit-stepper button:active{transform:scale(.9)}
+.edit-stepper input{width:64px;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.16);border-radius:8px;color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;text-align:center;padding:4px 2px}
+.edit-stepper input::-webkit-outer-spin-button,.edit-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.edit-save{width:26px;height:26px;border-radius:50%;background:var(--accent);border:none;color:#08130b;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ===== Macro log expandable panel ===== */
+.macro-toggle{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.18);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .4s cubic-bezier(.16,1,.3,1),background .3s,border-color .3s}
+.macro-toggle:hover{background:rgba(141,224,168,.14);border-color:rgba(141,224,168,.35)}
+.macro-toggle.open{transform:rotate(45deg)}
+.macro-panel{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1)}
+.macro-panel.open{max-height:220px}
+.macro-panel-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 0 4px;opacity:0;transform:translateY(-8px);transition:opacity .25s ease .05s,transform .35s cubic-bezier(.16,1,.3,1) .05s}
+.macro-panel.open .macro-panel-inner{opacity:1;transform:translateY(0)}
+.macro-panel:not(.open) .macro-panel-inner{transition:opacity .15s ease,transform .15s ease}
+.macro-field{display:flex;flex-direction:column;gap:6px}
+.macro-field label{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.3px}
+.macro-field input{background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;padding:9px 10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px}
+.macro-field input:focus{outline:none;border-color:rgba(141,224,168,.45)}
+
+

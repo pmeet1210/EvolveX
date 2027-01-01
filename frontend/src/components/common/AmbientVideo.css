@@ -1,0 +1,70 @@
+/* frontend/src/components/common/AmbientVideo.css
+   The core "merge into the page" technique — no card, no border, edges
+   dissolve into #0a0a0c instead of stopping at a hard rectangle. */
+
+.ambient-video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Slightly desaturated + darkened so raw footage color harmonizes with
+     your green/dark theme instead of looking like an inserted clip */
+  filter: saturate(0.85) brightness(0.75);
+}
+
+/* THE MASK — this is what makes the edges dissolve instead of cutting off.
+   side="left": video occupies the left ~55% of the section, fading out
+   toward the right where the text content lives. side="right" mirrors it. */
+.side-left .ambient-video-mask,
+.side-left .ambient-video {
+  mask-image: radial-gradient(ellipse 85% 100% at 25% 50%, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 100% at 25% 50%, black 35%, transparent 80%);
+}
+
+.side-right .ambient-video-mask,
+.side-right .ambient-video {
+  mask-image: radial-gradient(ellipse 85% 100% at 75% 50%, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 100% at 75% 50%, black 35%, transparent 80%);
+}
+
+/* THE TINT — darkens further + adds a directional gradient so text on the
+   opposite side always stays readable regardless of what's in the footage */
+.ambient-video-tint {
+  position: absolute;
+  inset: 0;
+}
+.side-left .ambient-video-tint {
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.15) 0%, rgba(10, 10, 12, 0.55) 45%, #0a0a0c 90%);
+}
+.side-right .ambient-video-tint {
+  background: linear-gradient(270deg, rgba(10, 10, 12, 0.15) 0%, rgba(10, 10, 12, 0.55) 45%, #0a0a0c 90%);
+}
+
+@media (max-width: 1024px) {
+  /* On narrow screens the side-by-side layout stacks, so the video just
+     becomes a full-width band with top/bottom fade instead of left/right */
+  .ambient-video-wrap {
+    position: relative;
+    height: 280px;
+  }
+  .side-left .ambient-video-mask,
+  .side-left .ambient-video,
+  .side-right .ambient-video-mask,
+  .side-right .ambient-video {
+    mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 70%, transparent 100%);
+  }
+  .side-left .ambient-video-tint,
+  .side-right .ambient-video-tint {
+    background: linear-gradient(180deg, #0a0a0c 0%, rgba(10, 10, 12, 0.3) 30%, rgba(10, 10, 12, 0.3) 70%, #0a0a0c 100%);
+  }
+}
